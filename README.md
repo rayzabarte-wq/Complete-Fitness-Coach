@@ -197,6 +197,74 @@ entered by hand (`PUT /nutrition/:date`). Both need the body-data consent, like
 steps, and the data is included in the export and deleted with the account.
 This adds a table: apply the `nutrition_days` migration.
 
+### Daily targets (Log > Nutrition)
+
+A **Daily targets** card at the top of Log > Nutrition shows what to aim for
+each day: calories, protein, carbs, fat, fibre and water. Under each of the
+first four it compares the average of the logged days below (within 10% shows
+"✓ on target", otherwise "x% over/under"). A **How these are worked out** link
+opens `frontend/public/nutrition-help.html`, a plain-English page covering the
+evidence, the alternatives and how much they change the numbers.
+
+**The method** (`backend/src/services/nutritionTargets.ts`, pure functions, no
+database) is a six-step bodyweight rule, worked from rounded results so the
+numbers on screen always add up:
+
+| Step | Rule | Evidence (sources on the help page) |
+|---|---|---|
+| Calories | kg × kcal/kg for the activity level, ± goal | Rough guide: 26 kcal/kg matches Mifflin–St Jeor × 1.375 |
+| Protein | kg × 2.0 g (2.2 g on Lose fat) | ISSN 1.4–2.0 g/kg; gains plateau ~1.6 g/kg (Morton 2018) |
+| Fat | calories ÷ 30 (= 30% of calories) | UK ≤ 35%; EFSA and US 20–35% |
+| Fibre | calories × 0.014 (14 g per 1,000 kcal) | US Adequate Intake; UK advises a flat 30 g |
+| Carbs | (calories − protein × 4 − fat × 9) ÷ 4 | Remainder method; lands ~39% of calories |
+| Water | kg ÷ 30 litres (~33 ml/kg) | Close to IOM/EFSA totals for an average man |
+
+**Activity levels.** The conventional multipliers (× 1.2 to × 1.9) with the
+original 26 kcal/kg anchored at "lightly active"; each level is
+`round(26 × multiplier ÷ 1.375)`. Goals adjust that by about 15%:
+
+| Level (`NutritionActivity`) | Multiplier | kcal/kg: Lose fat / Standard / Build |
+|---|---|---|
+| `SEDENTARY` Desk-based day, little or no planned exercise | 1.2 | 20 / 23 / 26 |
+| `LIGHT` Exercise 1–3 days a week, or on your feet at work (default) | 1.375 | 22 / 26 / 30 |
+| `MODERATE` Exercise 3–5 days a week at a decent effort | 1.55 | 25 / 29 / 33 |
+| `VERY` Hard training 6–7 days a week | 1.725 | 28 / 33 / 38 |
+| `EXTRA` Training twice a day, or a physical job plus daily training | 1.9 | 31 / 36 / 41 |
+
+The help page explains each level with everyday and sport examples and MET
+values from the 2024 Compendium of Physical Activities, so people can place
+themselves. Against the full Mifflin–St Jeor equation, the per-kg rule is within
+1–3% for a 100 kg, 180 cm man and 7–10% low for a 65 kg, 165 cm woman; the help
+page tells smaller people to move up a level if their weight keeps falling.
+
+**Bodyweight** is the latest weigh-in (`BodyMeasurement.weightKg`, from Renpho,
+Apple Health or manual entry), so targets follow the scale with no extra step.
+With no weigh-in yet, the card lets the person type a weight (kg, or stone and
+pounds) to see targets straight away; that weight isn't saved. Weights must be
+30–300 kg; calorie targets under 1,500 kcal, or carbs squeezed to zero, come
+back with a warning.
+
+**API**
+
+- `GET /nutrition/targets?activity=&goal=&weightKg=`: targets from the saved
+  activity level and goal and the latest weigh-in. Each query value is optional
+  and overrides the saved one for a preview. Returns `settings`, `saved`,
+  `weight` (`null` if none), `targets` (`null` without a weight; includes the
+  six worked `steps`, the macro `split` and `warnings`) and `levels` (the five
+  levels with kcal/kg per goal, for the picker).
+- `PUT /nutrition/targets/settings` `{ activity?, goal? }`: saves either or
+  both. A training setting rather than body data, so no consent check (like
+  `trainingDaysPerWeek`). Both settings are in the data export.
+
+**Upgrading:** apply the `nutrition_targets` migration (the Railway pre-deploy
+command does this). It adds `User.nutritionActivity` (default `LIGHT`) and
+`User.nutritionGoal` (default `STANDARD`), so existing accounts get the original
+26 kcal/kg until they choose otherwise.
+
+**Tests:** `cd backend && npm test` runs `src/services/nutritionTargets.test.ts`
+(the 100 kg worked example, stone and pound input, activity levels and goals,
+rounding and validation). Test files are excluded from the production build.
+
 ## Gyms & equipment
 
 You can describe up to three places you train under **Settings > Gyms**: a

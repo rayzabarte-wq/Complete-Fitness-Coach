@@ -50,6 +50,12 @@ model User {
   // Target AVERAGE daily steps — progress compares the rolling average to
   // it; the calendar ticks individual days that reached it.
   dailyStepGoal Int?
+  // Daily nutrition targets (Log > Nutrition; services/nutritionTargets.ts).
+  // LIGHT + STANDARD reproduces the original 26 kcal/kg rule. Not body data,
+  // so no consent needed: the targets themselves are worked out on request
+  // from the latest weigh-in, never stored.
+  nutritionActivity NutritionActivity @default(LIGHT)
+  nutritionGoal     NutritionGoal     @default(STANDARD)
 
   // Set once the sign-up consent step has been answered (either way), so
   // it's only shown once. Individual choices live in ConsentRecord.
@@ -932,6 +938,24 @@ model GoalTarget {
 enum StepSource {
   MANUAL
   APPLE_HEALTH
+}
+
+// Activity level for the daily calorie target: the conventional multipliers
+// ×1.2 / ×1.375 / ×1.55 / ×1.725 / ×1.9, which give 23 / 26 / 29 / 33 / 36
+// kcal per kg (26 anchored at LIGHT). See services/nutritionTargets.ts.
+enum NutritionActivity {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  VERY
+  EXTRA
+}
+
+// Calorie adjustment on top of the activity level: about 15% below or above.
+enum NutritionGoal {
+  FAT_LOSS
+  STANDARD
+  MUSCLE_GAIN
 }
 
 enum NutritionSource {

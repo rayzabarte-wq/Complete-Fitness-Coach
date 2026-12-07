@@ -27,6 +27,7 @@ export const USAGE_EVENTS = [
   "custom_exercise_created",
   "steps_saved",
   "nutrition_saved",
+  "nutrition_targets_saved",
   "body_scan_added",
   "goal_created",
   "message_dismissed",

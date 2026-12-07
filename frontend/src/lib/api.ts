@@ -651,6 +651,38 @@ export interface NutritionResponse {
   average: NutritionFigures;
 }
 
+export type NutritionActivityLevel = "SEDENTARY" | "LIGHT" | "MODERATE" | "VERY" | "EXTRA";
+export type NutritionGoalSetting = "FAT_LOSS" | "STANDARD" | "MUSCLE_GAIN";
+
+/** GET /nutrition/targets - daily targets from the latest weigh-in, the
+ * activity level and the goal (see backend/src/services/nutritionTargets.ts). */
+export interface NutritionTargetsResponse {
+  /** What these targets were worked out with (query overrides, or saved). */
+  settings: { activity: NutritionActivityLevel; goal: NutritionGoalSetting };
+  saved: { activity: NutritionActivityLevel; goal: NutritionGoalSetting };
+  /** null when there's no weigh-in yet and none was entered. */
+  weight: { kg: number; measuredAt: string | null; source: "LATEST_WEIGH_IN" | "ENTERED" } | null;
+  targets: {
+    calories: number;
+    proteinG: number;
+    carbsG: number;
+    fatG: number;
+    fibreG: number;
+    waterL: number;
+    caloriesPerKg: number;
+    split: { proteinPct: number; fatPct: number; carbsPct: number };
+    steps: { step: number; label: string; formula: string; result: string }[];
+    warnings: string[];
+  } | null;
+  levels: {
+    id: NutritionActivityLevel;
+    label: string;
+    summary: string;
+    multiplier: number;
+    kcalPerKg: Record<NutritionGoalSetting, number>;
+  }[];
+}
+
 export interface MuscleRecovery {
   muscle: Muscle;
   status: "READY" | "RECOVERING" | "UNTRAINED";
@@ -864,7 +896,7 @@ export type UsageEventName =
   | "page_calendar" | "page_day" | "page_log" | "page_progress" | "page_settings" | "page_plan"
   | "log_steps_tab" | "log_nutrition_tab" | "log_other_sport_tab"
   | "workout_generated" | "workout_saved" | "gym_switched" | "gym_preset_applied"
-  | "custom_equipment_added" | "custom_exercise_created" | "steps_saved" | "nutrition_saved"
+  | "custom_equipment_added" | "custom_exercise_created" | "steps_saved" | "nutrition_saved" | "nutrition_targets_saved"
   | "body_scan_added" | "goal_created" | "message_dismissed" | "golf_round_logged" | "golf_goal_set" | "ambitions_saved" | "sport_goal_saved" | "availability_saved" | "golf_week_proposed" | "golf_week_added" | "golf_profile_saved" | "golf_clubs_edited" | "app_install_clicked" | "run_week_planned" | "run_days_saved" | "onboarding_completed" | "onboarding_skipped" | "week_planned_from_plan" | "plan_assessed";
 
 let trackingPausedUntil = 0;
@@ -1357,6 +1389,13 @@ export const api = {
   getNutrition: (from: string, to: string) => request<NutritionResponse>(`/nutrition${qs({ from, to })}`),
   setNutrition: (date: string, data: { calories?: number; proteinG?: number; carbsG?: number; fatG?: number }) =>
     tracked("nutrition_saved", request<void>(`/nutrition/${date}`, { method: "PUT", body: JSON.stringify(data) })),
+  getNutritionTargets: (params: { activity?: NutritionActivityLevel; goal?: NutritionGoalSetting; weightKg?: number } = {}) =>
+    request<NutritionTargetsResponse>(`/nutrition/targets${qs(params)}`),
+  setNutritionTargetSettings: (data: { activity?: NutritionActivityLevel; goal?: NutritionGoalSetting }) =>
+    tracked(
+      "nutrition_targets_saved",
+      request<{ activity: NutritionActivityLevel; goal: NutritionGoalSetting }>(`/nutrition/targets/settings`, { method: "PUT", body: JSON.stringify(data) })
+    ),
 
   // --- Steps ----------------------------------------------------------------
   getSteps: (from: string, to: string) => request<StepsResponse>(`/steps${qs({ from, to })}`),

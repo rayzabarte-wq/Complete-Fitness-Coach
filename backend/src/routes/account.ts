@@ -32,6 +32,8 @@ accountRouter.get("/export", requireAuth, async (req: AuthedRequest, res) => {
           trainingDaysPerWeek: true,
           runDaysPerWeek: true,
           dailyStepGoal: true,
+          nutritionActivity: true,
+          nutritionGoal: true,
           visibleSessionTypes: true,
           ambitions: true,
           ambitionsUpdatedAt: true,
