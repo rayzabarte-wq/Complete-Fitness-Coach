@@ -4,6 +4,7 @@ import { useGyms, useShowGymMenu } from "../lib/gymContext.js";
 import GolfRounds from "../components/GolfRounds.js";
 import GolfDrillChecklist from "../components/GolfDrillChecklist.js";
 import GolfPracticeLog from "../components/GolfPracticeLog.js";
+import NutritionTargets from "../components/NutritionTargets.js";
 import { api, track, DailyWorkout, SavedWorkout, MovementPattern, PlannedSession, SessionType, StepsResponse, TodaySuggestion, NutritionResponse } from "../lib/api.js";
 import { usePlan, loggedSets } from "../lib/planContext.js";
 import { formatLocalDateKey } from "../lib/location.js";
@@ -729,7 +730,7 @@ function StepsLog() {
   );
 }
 
-// --- Nutrition (passive, with manual entry) ----------------------------------
+// --- Nutrition (passive, with manual entry, plus daily targets) ---------------
 
 const MACRO_FIELDS = [
   { key: "calories", label: "Calories", unit: "kcal" },
@@ -795,6 +796,8 @@ function NutritionLog() {
         </Link>
         , or add a day by hand below.
       </p>
+
+      <NutritionTargets average={data.daysWithData > 0 ? data.average : null} />
 
       {data.daysWithData > 0 && (
         <div className="card" style={{ marginBottom: 12 }}>

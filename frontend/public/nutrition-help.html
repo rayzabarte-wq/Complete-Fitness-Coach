@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutrition targets: the evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain-English help page — a well-set reference, evidence first.
+   IDEA: a nutrition label with footnotes — each line traced to its source.
+   PICTURE: the verdict table at the top: six rules, what the evidence says, a verdict mark.
+   COLOUR and TYPE: the app's Teal & Sunshine tokens; Poppins headings, DM Sans body.
+   LAYOUT: single 760px reading column, section links row, tables stack on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f8f3ea,#14201f);--card:light-dark(#fffdf9,#1d2d2c);--card2:light-dark(#f1ebdd,#263836);--ink:light-dark(#1f2f33,#eef5f2);--navy:light-dark(#1a6b71,#6fcfd1);--bar:light-dark(#1a6b71,#1b5c61);--brick:light-dark(#1f7a80,#4fb8bb);--sun:#f2b134;--mute:light-dark(#5d6e70,#a6bbb7);--line:light-dark(#e9e0cf,#2b3d3c);--ok:light-dark(#2e7d5b,#6fcf9f);--amb:light-dark(#8a5a12,#f4c14f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,"DM Sans",system-ui,sans-serif;line-height:1.1;text-wrap:balance}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(5vw,16px)}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--bar);color:#fff;border-bottom:4px solid var(--sun);padding:22px 0 26px}
+header a{color:inherit;opacity:.8;font-size:14px;text-decoration:none}
+header h1{margin:10px 0 6px;font-size:clamp(26px,4.5vw,40px);font-weight:600}
+header p{margin:0;opacity:.85;max-width:62ch}
+nav.scroll{display:flex;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;min-height:40px;display:inline-flex;align-items:center}
+nav a:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+</style>
+<header><div class="wrap">
+  <a href="/log">← Back to the app</a>
+  <h1>Where your nutrition targets come from</h1>
+  <p>We checked each of the six rules against published research and official guidelines. The maths is right, most rules sit inside the evidence, and one is a rough guess you should adjust.</p>
+</div></header>
+<div class="wrap"><nav class="scroll" aria-label="Sections"><a href="#summary">Summary</a><a href="#calories">Calories</a><a href="#activity">Activity levels</a><a href="#proposal">Your 7-day suggestion</a><a href="#protein">Protein</a><a href="#fat">Fat</a><a href="#fibre">Fibre</a><a href="#carbs">Carbs</a><a href="#water">Water</a><a href="#units">Stone &amp; lb</a><a href="#who">Who it's not for</a><a href="#sources">Sources</a></nav></div>
+
+<style>
+section{padding:28px 0 8px}
+h2{font-size:clamp(24px,3.4vw,30px);margin:0 0 12px}
+h3{font-size:18px;margin:22px 0 6px}
+p,li{max-width:70ch}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--card2)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v{display:inline-block;font-weight:600;white-space:nowrap}
+.v.ok{color:var(--ok)}.v.amb{color:var(--amb)}
+.v::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.box{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--brick);border-radius:10px;padding:14px 16px;margin:14px 0}
+.ex{font-size:13px;color:var(--mute);margin:6px 0 0}
+sup a{color:var(--brick);text-decoration:none;font-weight:600}
+</style>
+<main class="wrap">
+
+<section id="summary">
+<h2>The short answer</h2>
+<table class="stack">
+<thead><tr><th>Step</th><th>Rule in the app</th><th>What the evidence says</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>1 Calories</td><td>kg × 23–36, by activity level (26 = lightly active)</td><td>No study gives "26". It matches a well-tested equation for lightly active people, so the other levels are scaled from it</td><td><span class="v amb">Rough guide</span></td></tr>
+<tr><td>2 Protein</td><td>kg × 2</td><td>Top of the 1.4–2.0 g/kg range for people who exercise; gains level off around 1.6</td><td><span class="v ok">Supported</span></td></tr>
+<tr><td>3 Fat</td><td>kcal ÷ 30</td><td>Works out at exactly 30% of calories, inside the 20–35% range in UK, EU and US advice</td><td><span class="v ok">Supported</span></td></tr>
+<tr><td>4 Fibre</td><td>kcal × 0.014</td><td>Is the US guideline of 14 g per 1,000 kcal. UK advice is a flat 30 g a day</td><td><span class="v ok">Supported</span></td></tr>
+<tr><td>5 Carbs</td><td>What's left ÷ 4</td><td>Sound method, but leaves carbs at about 39% of calories, under the 45–65% general range</td><td><span class="v amb">OK for lifters</span></td></tr>
+<tr><td>6 Water</td><td>kg ÷ 30</td><td>About 33 ml per kg. Close to official totals for an average man; overstates for heavier people</td><td><span class="v ok">Reasonable</span></td></tr>
+</tbody></table>
+
+<h3>Is the maths in the original method right?</h3>
+<p>Yes. For 100 kg: 100 × 26 = 2,600 kcal; 100 × 2 = 200 g protein; 2,600 ÷ 30 = 86.7, rounded to 87 g fat; 2,600 × 0.014 = 36.4, rounded to 36 g fibre; 2,600 − 800 − 783 = 1,017 kcal left, ÷ 4 = 254 g carbs; 100 ÷ 30 = 3.3 L water. The energy values used (4 kcal per gram for protein and carbs, 9 for fat) are the standard UK conversion factors.<sup><a href="#s9">9</a></sup></p>
+
+<h3>About the examples on this page</h3>
+<p>To show how much the alternatives change the numbers, we use two example people: <b>A</b>, a 100 kg man, 180 cm, aged 40, and <b>B</b>, a 65 kg woman, 165 cm, aged 35. The figures were calculated, not estimated.</p>
+<p class="ex">Example people, for illustration only.</p>
+</section>
+
+<section id="calories">
+<h2>Calories: kg × 26</h2>
+<p><b>What the research says.</b> We could not find any published source for the figure 26. It is a rule of thumb. The best-tested way to estimate calorie needs without a lab is to work out your resting burn with the Mifflin–St Jeor equation, which uses weight, height, age and sex,<sup><a href="#s1">1</a></sup> then multiply by an activity factor. A review for the American Dietetic Association found Mifflin–St Jeor the most reliable common equation, landing within 10% of measured values for more people than the others.<sup><a href="#s2">2</a></sup> Even official UK energy figures are meant for groups, not individuals, because activity varies so much from person to person.<sup><a href="#s3">3</a></sup></p>
+<h3>How different could it be?</h3>
+<div class="scroll"><table>
+<thead><tr><th>Activity level (multiplier)</th><th class="n">A: equation</th><th class="n">A: rule gives 2,600</th><th class="n">B: equation</th><th class="n">B: rule gives 1,690</th></tr></thead>
+<tbody>
+<tr><td>Mostly sitting (× 1.2)</td><td class="n">2,316</td><td class="n">+12%</td><td class="n">1,614</td><td class="n">+5%</td></tr>
+<tr><td>Light exercise 1–3 days (× 1.375)</td><td class="n">2,654</td><td class="n">−2%</td><td class="n">1,850</td><td class="n">−9%</td></tr>
+<tr><td>Moderate 3–5 days (× 1.55)</td><td class="n">2,992</td><td class="n">−13%</td><td class="n">2,085</td><td class="n">−19%</td></tr>
+<tr><td>Hard 6–7 days (× 1.725)</td><td class="n">3,329</td><td class="n">−22%</td><td class="n">2,321</td><td class="n">−27%</td></tr>
+</tbody></table></div>
+<div class="box"><b>Bottom line:</b> on its own, 26 kcal per kg is about right for lightly active people and 300–700 kcal too low for people who train most days. That's why the app now asks for your activity level: 26 is used for "lightly active" only, and the other four levels are scaled from it (see <a href="#activity">Activity levels</a>). Women and shorter people tend to need a little more per kg than the rule gives; very heavy people with a lot of body fat tend to need less.</div>
+<h3>What about the Lose fat and Build goals?</h3>
+<p>These are the app's own choices, not from a study: about 15% below or above the figure for your activity level. For a lightly active person that's 22, 26 or 30 kcal per kg; for a very active person, 28, 33 or 38. For fat loss, one evidence review recommends losing about 0.5–1% of bodyweight a week to keep as much muscle as possible.<sup><a href="#s6">6</a></sup> The best check is your own scale: if your weight trend over 2–3 weeks is not moving the way you want, adjust the calorie multiplier.</p>
+</section>
+
+<style>
+.lv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.lv h3{margin:0 0 2px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.lv h3 small{font:600 13px "DM Sans",sans-serif;color:var(--brick)}
+.lv p{margin:6px 0}
+.lv ul{margin:6px 0 0;padding-left:20px}
+.lv li{margin:3px 0}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 0}
+.met td:first-child{width:55%}
+.band-h td{background:var(--card2);font-weight:600;font-size:14px}
+</style>
+<section id="activity">
+<h2>Activity levels: which one am I?</h2>
+<p>Your daily calorie burn is your resting burn multiplied by an activity factor. Calorie calculators commonly use five factors, from 1.2 for a mostly-sitting day to 1.9 for hard training twice a day. These five numbers are a long-standing convention rather than the result of one study. The app's original rule of 26 kcal per kg lines up with the "lightly active" factor (×1.375), so that's where 26 sits. Each other level is scaled in proportion: kcal per kg = 26 × factor ÷ 1.375.</p>
+<table class="stack">
+<thead><tr><th>Level</th><th class="n">Factor</th><th class="n">kcal/kg (lose fat · standard · build)</th><th class="n">A (100 kg)</th><th class="n">B (65 kg)</th></tr></thead>
+<tbody>
+<tr><td>Sedentary</td><td class="n">× 1.2</td><td class="n">20 · <b>23</b> · 26</td><td class="n">2,300</td><td class="n">1,495</td></tr>
+<tr><td>Lightly active</td><td class="n">× 1.375</td><td class="n">22 · <b>26</b> · 30</td><td class="n">2,600</td><td class="n">1,690</td></tr>
+<tr><td>Moderately active</td><td class="n">× 1.55</td><td class="n">25 · <b>29</b> · 33</td><td class="n">2,900</td><td class="n">1,885</td></tr>
+<tr><td>Very active</td><td class="n">× 1.725</td><td class="n">28 · <b>33</b> · 38</td><td class="n">3,300</td><td class="n">2,145</td></tr>
+<tr><td>Extremely active</td><td class="n">× 1.9</td><td class="n">31 · <b>36</b> · 41</td><td class="n">3,600</td><td class="n">2,340</td></tr>
+</tbody></table>
+<p class="ex">A and B columns use the Standard goal.</p>
+<p><b>How close is this to the full equation?</b> For person A, the app's figure is within 1–3% of the Mifflin–St Jeor result at every level. For person B it's 7–10% lower, because the equation also uses height, age and sex. If you're smaller or female and your weight keeps dropping on the "standard" goal, move up a level.</p>
+<p><b>Where do the factors come from?</b> A joint FAO/WHO/UNU expert report based on measured energy use groups lifestyles into three bands: sedentary or light, active or moderately active, and vigorous.<sup><a href="#s14">14</a></sup> Its numbers are on a different scale from the five calculator factors, so they don't line up one-for-one, but the message is the same. The report gives an example: an hour a day of moderate-to-vigorous exercise such as jogging, cycling or sport is enough to move an office worker from the sedentary band to the moderately active band.<sup><a href="#s14">14</a></sup></p>
+
+<h3>Light, moderate or vigorous: how to judge your effort</h3>
+<p><b>The talk test.</b> UK guidance describes moderate effort as breathing faster but still able to talk, and vigorous effort as breathing fast and finding it hard to talk.<sup><a href="#s17">17</a></sup></p>
+<p><b>METs.</b> Researchers rate activities in METs: how many times more energy you use than when sitting still. The Compendium of Physical Activities lists the MET value of more than 1,100 activities.<sup><a href="#s15">15</a></sup> For adults, light is 1.6–2.9 METs, moderate is 3.0–5.9, and vigorous is 6.0 or more.<sup><a href="#s16">16</a></sup> Here are common examples, with values from the 2024 Compendium:<sup><a href="#s15">15</a></sup></p>
+<div class="scroll"><table class="met">
+<thead><tr><th>Activity</th><th class="n">METs</th></tr></thead>
+<tbody>
+<tr class="band-h"><td colspan="2">Light (under 3)</td></tr>
+<tr><td>Pilates, mat</td><td class="n">1.8</td></tr>
+<tr><td>Yoga (hatha), stretching</td><td class="n">2.3</td></tr>
+<tr><td>Walking slowly, about 2 mph</td><td class="n">2.8</td></tr>
+<tr class="band-h"><td colspan="2">Moderate (3 to 5.9)</td></tr>
+<tr><td>Ten-pin bowling</td><td class="n">3.0–3.8</td></tr>
+<tr><td>Golf with a buggy; driving range</td><td class="n">3.5</td></tr>
+<tr><td>Weight training, mixed exercises, 8–15 reps</td><td class="n">3.5</td></tr>
+<tr><td>Walking, about 3 mph</td><td class="n">3.8</td></tr>
+<tr><td>Cycling under 10 mph; table tennis</td><td class="n">4.0</td></tr>
+<tr><td>Golf, walking and carrying clubs</td><td class="n">4.3</td></tr>
+<tr><td>Doubles tennis</td><td class="n">4.5</td></tr>
+<tr><td>Brisk walking, 3.5 mph; cricket</td><td class="n">4.8</td></tr>
+<tr><td>Squats and deadlifts; rowing machine or cross-trainer, moderate</td><td class="n">5.0</td></tr>
+<tr><td>Swimming lengths, slow</td><td class="n">5.8</td></tr>
+<tr class="band-h"><td colspan="2">Vigorous (6 or more)</td></tr>
+<tr><td>Hiking; powerlifting or bodybuilding, hard effort</td><td class="n">6.0</td></tr>
+<tr><td>Cycling commute, own pace</td><td class="n">6.8</td></tr>
+<tr><td>Casual football; netball; competitive badminton</td><td class="n">7.0</td></tr>
+<tr><td>Jogging, own pace; kettlebell circuits</td><td class="n">7.5</td></tr>
+<tr><td>Boxing sparring; field hockey</td><td class="n">7.8</td></tr>
+<tr><td>Singles tennis; basketball; rock climbing; swimming lengths, medium pace; cycling 12–14 mph</td><td class="n">8.0</td></tr>
+<tr><td>Rugby union, competitive</td><td class="n">8.3</td></tr>
+<tr><td>Spin class</td><td class="n">9.0</td></tr>
+<tr><td>Running, 10 min per mile; competitive football</td><td class="n">9.3–9.5</td></tr>
+<tr><td>Cycling 14–16 mph</td><td class="n">10.0</td></tr>
+<tr><td>HIIT: burpees, squat jumps, Tabata</td><td class="n">11.0</td></tr>
+<tr><td>Running, 8 min per mile</td><td class="n">11.8</td></tr>
+<tr><td>Squash</td><td class="n">12.0</td></tr>
+</tbody></table></div>
+<p>Weight training scores lower than many people expect, because much of a session is rest between sets. An hour in the gym burns noticeably less than an hour of running.</p>
+
+<h3>The five levels in detail</h3>
+<div class="lv">
+<h3>Sedentary <small>× 1.2 · 23 kcal/kg</small></h3>
+<p>Most of the day sitting: a desk job, driving most places, and no regular exercise (less than one session a week).</p>
+<p class="lbl">Sounds like you if…</p>
+<ul><li>You work at a desk, drive to work and spend evenings on the sofa.</li><li>Your activity is mainly housework and short walks, such as 10–15 minutes with the dog.</li><li>You're injured or taking a break from training.</li></ul>
+</div>
+<div class="lv">
+<h3>Lightly active <small>× 1.375 · 26 kcal/kg (the original rule)</small></h3>
+<p>Light-to-moderate exercise on 1–3 days a week, about 30–60 minutes a time. Or a job that keeps you on your feet most of the day (shop work, teaching, nursing, hospitality) with little exercise on top.</p>
+<p class="lbl">Sounds like you if…</p>
+<ul><li>You do two weights sessions a week plus an hour's walk at the weekend.</li><li>You play nine holes of golf, or go to the driving range and the gym once each.</li><li>You do three brisk 30-minute walks a week.</li><li>You play doubles tennis or bowls on Saturdays.</li></ul>
+</div>
+<div class="lv">
+<h3>Moderately active <small>× 1.55 · 29 kcal/kg</small></h3>
+<p>Moderate-to-vigorous exercise on 3–5 days a week, typically 45–60 minutes a time. Meeting the UK guideline of 150 minutes of moderate activity (or 75 vigorous) plus strength work on 2 days<sup><a href="#s17">17</a></sup> usually puts you at the lower end of this level.</p>
+<p class="lbl">Sounds like you if…</p>
+<ul><li>You do 3–4 gym sessions a week (for example push, pull, legs) plus one or two 5k jogs.</li><li>You cycle 15–20 minutes each way to work three days a week and lift twice.</li><li>You swim lengths three times a week and play five-a-side football once.</li><li>You play 18 holes once a week and lift twice.</li></ul>
+</div>
+<div class="lv">
+<h3>Very active <small>× 1.725 · 33 kcal/kg</small></h3>
+<p>Hard training on 6–7 days a week, often an hour or more, with plenty of vigorous sessions. Or a physically demanding job plus regular exercise.</p>
+<p class="lbl">Sounds like you if…</p>
+<ul><li>You're training for a half or full marathon: 4–5 runs plus 2 gym sessions a week.</li><li>You play club football, rugby or hockey: 2–3 training sessions, a weekly match and gym work.</li><li>You do a HIIT, CrossFit-style or spin class most days.</li><li>You lift five or six times a week for over an hour and run twice.</li><li>You work in construction or a warehouse and train three times a week.</li></ul>
+</div>
+<div class="lv">
+<h3>Extremely active <small>× 1.9 · 36 kcal/kg</small></h3>
+<p>Several hours of hard activity a day: training twice a day, or heavy manual work plus daily training. Few people belong here, and the FAO/WHO/UNU report notes that very high activity levels are hard to keep up long term.<sup><a href="#s14">14</a></sup></p>
+<p class="lbl">Sounds like you if…</p>
+<ul><li>You're a triathlete training 12 or more hours a week.</li><li>You're a competitive swimmer or rower doing double sessions.</li><li>You're a labourer, farm worker or scaffolder who also trains every day.</li><li>You're a semi-pro or pro athlete in pre-season.</li></ul>
+</div>
+
+<h3>Tips for choosing</h3>
+<ul>
+<li><b>Think about a normal week</b>, not your best one. Holidays, busy work weeks and injuries all count.</li>
+<li><b>If you're between two levels, pick the lower one.</b> Check your weight trend after 2–3 weeks and move up if it's falling faster than you want.</li>
+<li><b>Your job counts.</b> Being on your feet all day can be worth a whole level.</li>
+<li><b>An hour of weights isn't an hour of running.</b> Use the effort table above to compare.</li>
+<li><b>Change your level when your routine changes</b>, for example in the off-season or when you start training for an event.</li>
+</ul>
+
+<h3 id="proposal">Your suggested level from the last 7 days</h3>
+<p>Under the activity picker, the app shows the level your last 7 days of logged activity point to. It's only a suggestion: nothing changes unless you tap <b>Use</b>. One week can be unusual (a holiday, illness, a race), and some activity never reaches the app, so you decide.</p>
+<p><b>How your week is scored.</b> Each logged session counts as its MET value × hours, a standard way of adding up exercise across different activities ("MET-hours").<sup><a href="#s15">15</a></sup> The week's total sets the level:</p>
+<div class="scroll"><table>
+<thead><tr><th>MET-hours in 7 days</th><th>Suggested level</th><th>For example</th></tr></thead>
+<tbody>
+<tr><td class="n">Under 3</td><td>Sedentary</td><td>No sessions, or one short one</td></tr>
+<tr><td class="n">3 to under 12</td><td>Lightly active</td><td>Two 1-hour gym sessions and an hour's walk (about 11)</td></tr>
+<tr><td class="n">12 to under 30</td><td>Moderately active</td><td>Four gym sessions and two 30-minute jogs (about 22)</td></tr>
+<tr><td class="n">30 to under 55</td><td>Very active</td><td>Half-marathon training: five runs and two hard gym sessions (about 51)</td></tr>
+<tr><td class="n">55 or more</td><td>Extremely active</td><td>14 hours of triathlon training (about 104)</td></tr>
+</tbody></table></div>
+<p>These cut-offs are the app's own, set so the example weeks on this page land on the level they describe. They aren't from a single study.</p>
+<p><b>What's counted, and the MET values used</b> (2024 Compendium of Physical Activities<sup><a href="#s15">15</a></sup>):</p>
+<div class="scroll"><table class="met">
+<thead><tr><th>Logged as</th><th class="n">METs</th></tr></thead>
+<tbody>
+<tr><td>Strength workout from the Log: 3.5, plus 0.5 for each point of average RPE above 6</td><td class="n">3.5–5.5</td></tr>
+<tr><td>Run: recovery · long · tempo, fartlek, intervals</td><td class="n">7.5 · 8.5 · 9.3</td></tr>
+<tr><td>Ride: easy · long · hills</td><td class="n">6.8 · 7.0 · 8.0</td></tr>
+<tr><td>Turbo: easy · long · hills</td><td class="n">5.0 · 6.0 · 8.8</td></tr>
+<tr><td>Swim</td><td class="n">5.8</td></tr>
+<tr><td>Walk · hike</td><td class="n">3.8 · 6.0</td></tr>
+<tr><td>Golf round (walking with clubs)</td><td class="n">4.3</td></tr>
+<tr><td>Range, short game, putting, simulator</td><td class="n">3.5</td></tr>
+</tbody></table></div>
+<p>Strength workouts use the time between opening the workout and saving it. Runs, rides and other sessions use the time from Strava or the time you entered. If no time was recorded, the app assumes a typical length (60 minutes for strength, 45 for other sessions, 4 hours for 18 holes and 2 for 9) and says so.</p>
+<p><b>Steps.</b> Your average daily steps over the 7 completed days before today can raise the suggestion, but never lower it, and only with at least 4 days of step data. Researchers class 7,500–9,999 steps a day as "somewhat active" and 12,500 or more as "highly active".<sup><a href="#s18">18</a></sup> So an average of 7,500 or more suggests at least Lightly active, and 12,500 or more at least Moderately active. Steps only set a minimum, rather than adding on top, because your watch also counts the steps of runs and walks that are already scored as sessions.</p>
+<p><b>What it can't see.</b> A physical job, and sports the app has no session type for (football, tennis, classes), aren't in your logs. If they're a big part of your week, choose your level by hand.</p>
+</section>
+
+<section id="protein">
+<h2>Protein: kg × 2 g</h2>
+<p><b>What the research says.</b> The International Society of Sports Nutrition says 1.4–2.0 g per kg a day is enough for most people who exercise to build and keep muscle.<sup><a href="#s4">4</a></sup> A large analysis of 49 trials found that extra protein stopped adding muscle gains at about 1.6 g per kg a day.<sup><a href="#s5">5</a></sup> When eating less to lose fat, higher intakes (2.3–3.1 g per kg) may help hold on to muscle.<sup><a href="#s4">4</a></sup> For comparison, the general UK guideline for adults is 0.75 g per kg.<sup><a href="#s9">9</a></sup></p>
+<div class="scroll"><table>
+<thead><tr><th>Choice</th><th class="n">A (100 kg)</th><th class="n">B (65 kg)</th><th class="n">vs the app</th></tr></thead>
+<tbody>
+<tr><td>UK general guideline, 0.75 g/kg</td><td class="n">75 g</td><td class="n">49 g</td><td class="n">−63%</td></tr>
+<tr><td>Bottom of sports range, 1.4 g/kg</td><td class="n">140 g</td><td class="n">91 g</td><td class="n">−30%</td></tr>
+<tr><td>Where gains level off, 1.6 g/kg</td><td class="n">160 g</td><td class="n">104 g</td><td class="n">−20%</td></tr>
+<tr><td><b>App, 2.0 g/kg</b></td><td class="n"><b>200 g</b></td><td class="n"><b>130 g</b></td><td class="n">—</td></tr>
+<tr><td>App's Lose fat preset, 2.2 g/kg</td><td class="n">220 g</td><td class="n">143 g</td><td class="n">+10%</td></tr>
+</tbody></table></div>
+<div class="box"><b>Bottom line:</b> 2 g/kg is supported and leaves a safety margin above 1.6. One catch: the rule uses total bodyweight. For someone carrying a lot of body fat, it can give much more protein than needed, so using goal weight is a sensible alternative. Lowering protein frees calories for carbs: at 1.6 g/kg, A's carbs go up from 254 g to 294 g.</div>
+</section>
+
+<section id="fat">
+<h2>Fat: calories ÷ 30</h2>
+<p><b>What the research says.</b> Dividing calories by 30 gives exactly 30% of calories from fat (each gram is 9 kcal, and 9 ÷ 30 = 0.3). UK advice is that fat should be no more than 35% of daily calories.<sup><a href="#s9">9</a></sup> The European Food Safety Authority sets a range of 20–35%,<sup><a href="#s10">10</a></sup> as does the US Institute of Medicine.<sup><a href="#s11">11</a></sup> A review on bodybuilding diets suggests 15–30% when dieting.<sup><a href="#s6">6</a></sup></p>
+<div class="scroll"><table>
+<thead><tr><th>Share of calories from fat</th><th class="n">A (2,600 kcal)</th><th class="n">B (1,690 kcal)</th><th class="n">Carbs for A</th></tr></thead>
+<tbody>
+<tr><td>20%</td><td class="n">58 g</td><td class="n">38 g</td><td class="n">320 g</td></tr>
+<tr><td>25%</td><td class="n">72 g</td><td class="n">47 g</td><td class="n">288 g</td></tr>
+<tr><td><b>App, 30%</b></td><td class="n"><b>87 g</b></td><td class="n"><b>56 g</b></td><td class="n"><b>254 g</b></td></tr>
+<tr><td>35% (UK upper limit)</td><td class="n">101 g</td><td class="n">66 g</td><td class="n">223 g</td></tr>
+</tbody></table></div>
+<div class="box"><b>Bottom line:</b> 30% sits comfortably in every official range. Each 5% shift moves fat by about 14 g and carbs by about 32 g for person A.</div>
+</section>
+
+<section id="fibre">
+<h2>Fibre: calories × 0.014</h2>
+<p><b>What the research says.</b> This is the US guideline of 14 g of fibre per 1,000 kcal, which was set because of evidence that fibre protects against heart disease.<sup><a href="#s12">12</a></sup> The UK sets a flat 30 g a day for everyone aged 16 and over,<sup><a href="#s13">13</a></sup> and EFSA considers 25 g a day enough for normal bowel function.<sup><a href="#s10">10</a></sup></p>
+<div class="scroll"><table>
+<thead><tr><th>Guideline</th><th class="n">A (2,600 kcal)</th><th class="n">B (1,690 kcal)</th></tr></thead>
+<tbody>
+<tr><td><b>App / US: 14 g per 1,000 kcal</b></td><td class="n"><b>36 g</b></td><td class="n"><b>24 g</b></td></tr>
+<tr><td>UK (SACN): 30 g a day</td><td class="n">30 g</td><td class="n">30 g</td></tr>
+<tr><td>EU (EFSA): 25 g a day</td><td class="n">25 g</td><td class="n">25 g</td></tr>
+</tbody></table></div>
+<div class="box"><b>Bottom line:</b> supported. The per-calorie rule gives bigger eaters more and smaller eaters less than the UK's flat 30 g. Fibre is counted as part of your carbs, not on top of them.</div>
+</section>
+
+<section id="carbs">
+<h2>Carbs: whatever's left</h2>
+<p><b>What the research says.</b> Setting protein and fat first and filling the rest with carbs is a standard approach in sports nutrition.<sup><a href="#s6">6</a></sup> The result is worth checking, though. In both examples, carbs come out at about 39% of calories (2.5 g per kg). That is below the general 45–65% range,<sup><a href="#s11">11</a></sup> below EFSA's 45–60%,<sup><a href="#s10">10</a></sup> and below the UK population average target of about 50%.<sup><a href="#s13">13</a></sup> Sports dietitians suggest 3–5 g per kg a day for light, skill-based training, and more for endurance training.<sup><a href="#s7">7</a></sup></p>
+<div class="box"><b>Bottom line:</b> fine for strength training, where protein is deliberately high. If you also run, cycle or do a lot of conditioning, carbs are likely too low. The easiest fixes are choosing the activity level that matches your real training week, or setting protein to 1.6 g/kg.</div>
+</section>
+
+<section id="water">
+<h2>Water: kg ÷ 30</h2>
+<p><b>What the research says.</b> Dividing kg by 30 gives about 33 ml per kg. The US Institute of Medicine sets total water (from drinks and food) at 3.7 L a day for men and 2.7 L for women, with about 80% coming from drinks.<sup><a href="#s8">8</a></sup> EFSA sets 2.5 L for men and 2.0 L for women.<sup><a href="#s10">10</a></sup> Both say active people and people in hot weather may need more.</p>
+<div class="scroll"><table>
+<thead><tr><th>Choice</th><th class="n">A (100 kg)</th><th class="n">B (65 kg)</th></tr></thead>
+<tbody>
+<tr><td>30 ml per kg</td><td class="n">3.0 L</td><td class="n">2.0 L</td></tr>
+<tr><td><b>App, kg ÷ 30 (≈33 ml/kg)</b></td><td class="n"><b>3.3 L</b></td><td class="n"><b>2.2 L</b></td></tr>
+<tr><td>35 ml per kg</td><td class="n">3.5 L</td><td class="n">2.3 L</td></tr>
+<tr><td>US total water, all sources</td><td class="n">3.7 L</td><td class="n">2.7 L</td></tr>
+<tr><td>EU total water, all sources</td><td class="n">2.5 L</td><td class="n">2.0 L</td></tr>
+</tbody></table></div>
+<div class="box"><b>Bottom line:</b> a reasonable starting point. Because it scales with weight, it can suggest more than needed for heavier people, and it doesn't include sweat lost in training. Thirst and pale-yellow urine are good day-to-day guides. Drink more on hot or long training days.</div>
+</section>
+
+<section id="units">
+<h2>Why can I enter stone and pounds?</h2>
+<p>Many people in the UK weigh themselves in stone. One stone is 14 lb, and one pound is exactly 0.45359237 kg, so 15 st 10 lb = 220 lb = 99.8 kg. The app works in kg behind the scenes: weigh-ins are stored in kg, and anywhere you can type a weight for your targets you can use stone and pounds instead. Results are always in kcal, grams and litres. Pounds must be under 14.</p>
+</section>
+
+<section id="who">
+<h2>Who shouldn't rely on these numbers?</h2>
+<p>This is a general guide for healthy adults who exercise. Please talk to your GP or a registered dietitian before using it if you are pregnant or breastfeeding, under 18, have kidney or liver disease, diabetes, or any condition that affects what you eat, or have had a difficult relationship with food or weight. The app also warns you if your calorie target falls below 1,500 kcal.</p>
+</section>
+
+<style>
+#sources ol{padding-left:22px;font-size:14px}
+#sources li{margin-bottom:8px}
+#sources a{color:var(--brick);overflow-wrap:anywhere}
+footer{padding:28px 0 48px;color:var(--mute);font-size:13px}
+</style>
+<section id="sources">
+<h2>Sources</h2>
+<ol>
+<li id="s1">Mifflin MD, St Jeor ST, et al. A new predictive equation for resting energy expenditure in healthy individuals. <i>Am J Clin Nutr</i> 1990;51(2):241–247. <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">pubmed.ncbi.nlm.nih.gov/2305711</a></li>
+<li id="s2">Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. <i>J Am Diet Assoc</i> 2005;105(5):775–789. <a href="https://doi.org/10.1016/j.jada.2005.02.005">doi.org/10.1016/j.jada.2005.02.005</a></li>
+<li id="s3">Scientific Advisory Committee on Nutrition (SACN). Dietary Reference Values for Energy. 2011. <a href="https://www.gov.uk/government/publications/sacn-dietary-reference-values-for-energy">gov.uk</a></li>
+<li id="s4">Jäger R, Kerksick CM, et al. International Society of Sports Nutrition Position Stand: protein and exercise. <i>J Int Soc Sports Nutr</i> 2017;14:20. <a href="https://pubmed.ncbi.nlm.nih.gov/28642676/">pubmed.ncbi.nlm.nih.gov/28642676</a></li>
+<li id="s5">Morton RW, Murphy KT, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. <i>Br J Sports Med</i> 2018;52(6):376–384. <a href="https://pubmed.ncbi.nlm.nih.gov/28698222/">pubmed.ncbi.nlm.nih.gov/28698222</a></li>
+<li id="s6">Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. <i>J Int Soc Sports Nutr</i> 2014;11:20. <a href="https://pubmed.ncbi.nlm.nih.gov/24864135/">pubmed.ncbi.nlm.nih.gov/24864135</a></li>
+<li id="s7">Thomas DT, Erdman KA, Burke LM. Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance. <i>J Acad Nutr Diet</i> 2016;116(3):501–528. <a href="https://pubmed.ncbi.nlm.nih.gov/26917108/">pubmed.ncbi.nlm.nih.gov/26917108</a></li>
+<li id="s8">Institute of Medicine. Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. National Academies Press, 2005. <a href="https://www.nationalacademies.org/read/10925/chapter/6">nationalacademies.org</a></li>
+<li id="s9">British Nutrition Foundation. Nutrition requirements (summary of UK Dietary Reference Values, COMA 1991 and SACN). <a href="https://www.nutrition.org.uk/media/nmmewdug/nutrition-requirements.pdf">nutrition.org.uk</a>; SACN statement on energy conversion factors: <a href="https://www.gov.uk/government/publications/sacn-statement-on-expressing-fat-and-carbohydrate-recommendations">gov.uk</a></li>
+<li id="s10">European Food Safety Authority. EFSA sets European dietary reference values for nutrient intakes (carbohydrates, fibre, fats, water). 2010. <a href="https://www.efsa.europa.eu/en/press/news/nda100326">efsa.europa.eu</a></li>
+<li id="s11">Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, and Amino Acids (Acceptable Macronutrient Distribution Ranges). National Academies Press, 2002/2005. <a href="https://nap.nationalacademies.org/read/11537/chapter/7">nap.nationalacademies.org</a></li>
+<li id="s12">Dahl WJ, Stewart ML. Position of the Academy of Nutrition and Dietetics: Health Implications of Dietary Fiber. <i>J Acad Nutr Diet</i> 2015;115(11):1861–1870. <a href="https://pubmed.ncbi.nlm.nih.gov/26514720/">pubmed.ncbi.nlm.nih.gov/26514720</a></li>
+<li id="s13">Scientific Advisory Committee on Nutrition (SACN). Carbohydrates and Health. TSO, 2015. <a href="https://www.gov.uk/government/publications/sacn-carbohydrates-and-health-report">gov.uk</a></li>
+<li id="s14">FAO/WHO/UNU. Human energy requirements: report of a Joint FAO/WHO/UNU Expert Consultation, Rome, 17–24 October 2001. FAO Food and Nutrition Technical Report Series 1, 2004. Chapter 5, Energy requirements of adults. <a href="https://www.fao.org/4/y5686e/y5686e07.htm">fao.org</a></li>
+<li id="s15">Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. <i>J Sport Health Sci</i> 2024;13(1):6–12. <a href="https://pubmed.ncbi.nlm.nih.gov/38242596/">pubmed.ncbi.nlm.nih.gov/38242596</a>; activity tables at <a href="https://pacompendium.com/adult-compendium/">pacompendium.com</a></li>
+<li id="s16">American College of Sports Medicine. ACSM's Guidelines for Exercise Testing and Prescription, 12th ed. Chapter 1 (intensity definitions in METs). <a href="https://acsm.org/wp-content/uploads/2025/03/GETP12_excerpt.pdf">acsm.org</a></li>
+<li id="s17">UK Chief Medical Officers' Physical Activity Guidelines, 2019, and the adults' infographic. <a href="https://www.gov.uk/government/publications/physical-activity-guidelines-adults-and-older-adults/physical-activity-for-adults-and-older-adults-19-and-over-text-of-the-infographic">gov.uk</a></li>
+<li id="s18">Tudor-Locke C, Bassett DR. How many steps/day are enough? Preliminary pedometer indices for public health. <i>Sports Med</i> 2004;34(1):1–8. <a href="https://pubmed.ncbi.nlm.nih.gov/14715035/">pubmed.ncbi.nlm.nih.gov/14715035</a>; bands updated in Tudor-Locke C et al. Revisiting "how many steps are enough?" <i>Med Sci Sports Exerc</i> 2008;40(7 Suppl):S537–43. <a href="https://pubmed.ncbi.nlm.nih.gov/18562971/">pubmed.ncbi.nlm.nih.gov/18562971</a></li>
+</ol>
+</section>
+<footer>General information, not medical advice. Last reviewed December 2026. The method is implemented in backend/src/services/nutritionTargets.ts and the 7-day suggestion in activityProposal.ts; if the numbers there change, update this page too.</footer>
+</main>
+</body>
+</html>

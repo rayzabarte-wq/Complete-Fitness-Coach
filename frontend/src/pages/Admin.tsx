@@ -364,6 +364,7 @@ const FEATURE_LABELS: Record<string, string> = {
   custom_exercise_created: "Custom exercise created",
   steps_saved: "Steps entered by hand",
   nutrition_saved: "Nutrition entered by hand",
+  nutrition_targets_saved: "Nutrition activity level or goal changed",
   body_scan_added: "Body scan added",
   goal_created: "Body goal created",
   message_dismissed: "Message dismissed",
