@@ -237,6 +237,32 @@ themselves. Against the full Mifflin–St Jeor equation, the per-kg rule is with
 1–3% for a 100 kg, 180 cm man and 7–10% low for a 65 kg, 165 cm woman; the help
 page tells smaller people to move up a level if their weight keeps falling.
 
+**Suggested level from the last 7 days.** Under the picker, the card shows
+the level the person's own logged activity points to, with a **Use** button.
+It is only ever a proposal: the saved level never changes unless they tap it,
+because one week can be unusual and some activity (a physical job, sports with
+no session type) never reaches the app. The scoring
+(`backend/src/services/activityProposal.ts`, pure, tested) is:
+
+- **Sessions in the 7 days up to today**, each scored as MET × hours. Strength
+  comes from logged workouts (`WorkoutSession`, time from `startedAt` to
+  `endedAt`, MET 3.5 + 0.5 per average RPE point above 6, capped at 5.5, the
+  same rule as the Strava calorie estimate). Golf rounds come from `GolfRound`
+  (4.3 METs, walking with clubs). Everything else comes from calendar sessions
+  that are completed or have `actualMinutes` (Strava imports fill these), using
+  2024 Compendium METs per session type. A session with no time gets a typical
+  length (60 min strength, 45 other, 4 h / 2 h for 18 / 9 holes) and the card
+  says so.
+- **Level from the week's MET-hours:** under 3 Sedentary, 3–12 Lightly, 12–30
+  Moderately, 30–55 Very, 55+ Extremely active. These cut-offs are the app's
+  own calibration, chosen so the example weeks on the help page land on the
+  level they describe (the tests check those examples).
+- **Steps as a floor only**, from the 7 completed days before today and only
+  with 4+ days of data: an average of 7,500+ is at least Lightly active, 12,500+
+  at least Moderately active (Tudor-Locke step bands). A floor rather than an
+  addition, because watches also count the steps of runs and walks.
+- No suggestion when there are no sessions and fewer than 4 days of steps.
+
 **Bodyweight** is the latest weigh-in (`BodyMeasurement.weightKg`, from Renpho,
 Apple Health or manual entry), so targets follow the scale with no extra step.
 With no weigh-in yet, the card lets the person type a weight (kg, or stone and
@@ -250,8 +276,10 @@ back with a warning.
   activity level and goal and the latest weigh-in. Each query value is optional
   and overrides the saved one for a preview. Returns `settings`, `saved`,
   `weight` (`null` if none), `targets` (`null` without a weight; includes the
-  six worked `steps`, the macro `split` and `warnings`) and `levels` (the five
-  levels with kcal/kg per goal, for the picker).
+  six worked `steps`, the macro `split` and `warnings`), `levels` (the five
+  levels with kcal/kg per goal, for the picker) and `proposal` (the suggested
+  level from the last 7 days, `level: null` if there's too little data, plus
+  the MET-hours, average steps and a per-sport breakdown for the explanation).
 - `PUT /nutrition/targets/settings` `{ activity?, goal? }`: saves either or
   both. A training setting rather than body data, so no consent check (like
   `trainingDaysPerWeek`). Both settings are in the data export.
@@ -263,7 +291,9 @@ command does this). It adds `User.nutritionActivity` (default `LIGHT`) and
 
 **Tests:** `cd backend && npm test` runs `src/services/nutritionTargets.test.ts`
 (the 100 kg worked example, stone and pound input, activity levels and goals,
-rounding and validation). Test files are excluded from the production build.
+rounding and validation) and `src/services/activityProposal.test.ts` (the
+cut-offs, RPE rule, step floor, assumed times, and the help page's example
+weeks). Test files are excluded from the production build.
 
 ## Gyms & equipment
 

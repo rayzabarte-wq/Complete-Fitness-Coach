@@ -7,6 +7,9 @@ import { api, NutritionActivityLevel, NutritionFigures, NutritionGoalSetting, Nu
 // goal (saved to their account); the numbers come from the server, worked out
 // from their latest weigh-in (backend/src/services/nutritionTargets.ts). With
 // no weigh-in yet they can type a weight to see targets straight away.
+// Beside the picker, a suggestion from the last 7 days of logged activity
+// (backend/src/services/activityProposal.ts) with a "Use" button: it is
+// only ever a proposal, never applied automatically.
 // The evidence behind every number is in /nutrition-help.html.
 
 const GOALS: { id: NutritionGoalSetting; label: string }[] = [
@@ -24,6 +27,70 @@ function versus(avg: number | null, target: number): { text: string; hit: boolea
   const pct = Math.round(((avg - target) / target) * 100);
   if (Math.abs(pct) <= 10) return { text: "✓ on target", hit: true };
   return { text: pct > 0 ? `${pct}% over` : `${-pct}% under`, hit: false };
+}
+
+const GROUP_NOUN: Record<string, [string, string]> = {
+  Strength: ["strength session", "strength sessions"],
+  Running: ["run", "runs"],
+  Cycling: ["ride", "rides"],
+  Swimming: ["swim", "swims"],
+  Walking: ["walk", "walks"],
+  Golf: ["golf session", "golf sessions"],
+};
+
+function duration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+}
+
+// The level the last 7 days suggest, offered beside the chosen one. Never
+// applied by itself: "Use this level" is the only way it changes anything.
+function WeekProposal({ data, onUse }: { data: NutritionTargetsResponse; onUse: (a: NutritionActivityLevel) => void }) {
+  const p = data.proposal;
+  if (!p) return null; // older server
+  if (!p.level) {
+    return (
+      <p className="text-dim" style={{ fontSize: 12, margin: "8px 0 0" }}>
+        Log a few sessions, or sync your steps, and the app will suggest a level from your last 7 days.
+      </p>
+    );
+  }
+  const match = p.level === data.settings.activity;
+  const proposed = data.levels.find((l) => l.id === p.level);
+  const fromSessions = data.levels.find((l) => l.id === p.levelFromSessions);
+  const parts = p.groups.map((g) => {
+    const [one, many] = GROUP_NOUN[g.group] ?? [g.group.toLowerCase(), g.group.toLowerCase()];
+    return `${g.sessions} ${g.sessions === 1 ? one : many} (${duration(g.minutes)})`;
+  });
+  return (
+    <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 10, background: match ? "var(--good-soft)" : "var(--sun-soft)" }}>
+      <div style={{ fontSize: 13 }}>
+        {match ? (
+          <strong>✓ Your last 7 days match this level.</strong>
+        ) : (
+          <>
+            <strong>Your last 7 days suggest {p.label}</strong>
+            {proposed && ` (${proposed.kcalPerKg[data.settings.goal]} kcal/kg)`}
+          </>
+        )}
+      </div>
+      <div className="text-dim" style={{ fontSize: 12, marginTop: 4 }}>
+        {parts.length ? `${parts.join(", ")}: ${p.metHours} MET-hours.` : "No sessions logged."}
+        {p.avgSteps !== null && ` Steps averaged ${p.avgSteps.toLocaleString()} a day over ${p.stepDays} day${p.stepDays === 1 ? "" : "s"}.`}
+        {p.raisedBySteps && fromSessions && ` Your steps lift this above ${fromSessions.label}, which your sessions alone would suggest.`}
+        {p.assumedMinutes > 0 && ` ${p.assumedMinutes} session${p.assumedMinutes === 1 ? " had" : "s had"} no time recorded, so a typical length was assumed.`}{" "}
+        <a href="/nutrition-help.html#proposal" style={{ color: "var(--accent)" }}>
+          How this works
+        </a>
+      </div>
+      {!match && (
+        <button type="button" className="button-secondary" onClick={() => onUse(p.level!)} style={{ marginTop: 8, minHeight: 44 }}>
+          Use {p.label}
+        </button>
+      )}
+    </div>
+  );
 }
 
 export default function NutritionTargets({ average }: { average: NutritionFigures | null }) {
@@ -120,6 +187,8 @@ export default function NutritionTargets({ average }: { average: NutritionFigure
           Examples by sport
         </a>
       </p>
+
+      <WeekProposal data={data} onUse={(activity) => change({ activity })} />
 
       <div role="group" aria-label="Goal" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 10 }}>
         {GOALS.map((g) => {

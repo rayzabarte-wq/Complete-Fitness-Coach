@@ -13,6 +13,7 @@ import {
   type ActivityLevel,
   type NutritionGoal as CalcGoal,
 } from "../services/nutritionTargets.js";
+import { PROPOSAL_WINDOW_DAYS, proposeActivityLevel, type LoggedKind, type LoggedSession } from "../services/activityProposal.js";
 
 // Daily calories and macros: a passive daily log, normally imported from
 // Apple Health by an iPhone Shortcut (MyFitnessPal and similar apps write
@@ -123,6 +124,65 @@ const LEVELS = activitySchema.options.map((id) => {
   };
 });
 
+const CALC_TO_ACTIVITY = Object.fromEntries(Object.entries(ACTIVITY_TO_CALC).map(([db, calc]) => [calc, db])) as Record<ActivityLevel, NutritionActivity>;
+
+// The last 7 days of logged activity, scored into a PROPOSED activity level
+// (services/activityProposal.ts). Never applied automatically: the app shows
+// it beside the chosen level with a "Use this level" button.
+// Sessions: today and the 6 days before. Strength comes from logged workouts;
+// golf rounds from GolfRound; everything else from calendar sessions that are
+// done or have a time (Strava imports fill actualMinutes). Steps: the 7
+// completed days before today, so a half-finished today doesn't drag the
+// average down.
+async function weekProposal(userId: string) {
+  const today = dayKeyToDate(dateToDayKey(new Date()));
+  const from = addDays(today, -(PROPOSAL_WINDOW_DAYS - 1));
+  const until = addDays(today, 1);
+  const [workouts, planned, rounds, stepDays] = await Promise.all([
+    prisma.workoutSession.findMany({
+      where: { userId, date: { gte: from, lt: until } },
+      select: { startedAt: true, endedAt: true, sets: { select: { rpe: true } } },
+    }),
+    prisma.plannedSession.findMany({
+      where: {
+        userId,
+        date: { gte: from, lt: until },
+        type: { notIn: ["STRENGTH", "REST", "GOLF_ROUND"] },
+        OR: [{ completed: true }, { actualMinutes: { not: null } }],
+      },
+      select: { type: true, actualMinutes: true, estimatedMinutes: true },
+    }),
+    prisma.golfRound.findMany({ where: { userId, deletedAt: null, date: { gte: from, lt: until } }, select: { holes: true } }),
+    prisma.stepDay.findMany({ where: { userId, date: { gte: addDays(today, -PROPOSAL_WINDOW_DAYS), lt: today } }, select: { steps: true } }),
+  ]);
+  const sessions: LoggedSession[] = [
+    ...workouts.map((w) => {
+      const rpes = w.sets.map((s) => s.rpe).filter((r): r is number => r != null);
+      return {
+        kind: "STRENGTH" as const,
+        minutes: w.startedAt && w.endedAt ? Math.round((w.endedAt.getTime() - w.startedAt.getTime()) / 60000) : null,
+        avgRpe: rpes.length ? rpes.reduce((a, b) => a + b, 0) / rpes.length : null,
+      };
+    }),
+    ...planned.map((p) => ({ kind: p.type as LoggedKind, minutes: p.actualMinutes ?? p.estimatedMinutes ?? null })),
+    ...rounds.map((r) => ({ kind: "GOLF_ROUND" as const, minutes: null, holes: r.holes })),
+  ];
+  const p = proposeActivityLevel({ sessions, dailySteps: stepDays.map((d) => d.steps) });
+  return {
+    level: p.level ? CALC_TO_ACTIVITY[p.level] : null,
+    label: p.level ? ACTIVITY_LEVELS[p.level].label : null,
+    levelFromSessions: CALC_TO_ACTIVITY[p.levelFromSessions],
+    metHours: p.metHours,
+    avgSteps: p.avgSteps,
+    stepDays: p.stepDays,
+    raisedBySteps: p.raisedBySteps,
+    groups: p.groups,
+    assumedMinutes: p.assumedMinutes,
+    from: dateToDayKey(from),
+    to: dateToDayKey(today),
+  };
+}
+
 const targetsQuery = z.object({
   activity: activitySchema.optional(),
   goal: goalSchema.optional(),
@@ -133,11 +193,15 @@ const targetsQuery = z.object({
 // GET /nutrition/targets?activity=&goal=&weightKg= - today's targets. Uses the
 // saved activity level and goal, and the latest weigh-in, unless the query
 // overrides them (for previewing a change before saving it). If there's no
-// weight to work from, targets is null and the app asks for one.
+// weight to work from, targets is null and the app asks for one. Also returns
+// `proposal`: the level the last 7 days of logged activity suggest.
 nutritionRouter.get("/targets", async (req: AuthedRequest, res) => {
   const q = targetsQuery.safeParse(req.query);
   if (!q.success) return res.status(400).json({ error: q.error.flatten() });
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.userId }, select: { nutritionActivity: true, nutritionGoal: true } });
+  const [user, proposal] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: req.userId }, select: { nutritionActivity: true, nutritionGoal: true } }),
+    weekProposal(req.userId!),
+  ]);
   const activity = q.data.activity ?? user.nutritionActivity;
   const goal = q.data.goal ?? user.nutritionGoal;
 
@@ -179,6 +243,7 @@ nutritionRouter.get("/targets", async (req: AuthedRequest, res) => {
       warnings: targets.warnings,
     },
     levels: LEVELS,
+    proposal,
   });
 });
 

@@ -681,6 +681,22 @@ export interface NutritionTargetsResponse {
     multiplier: number;
     kcalPerKg: Record<NutritionGoalSetting, number>;
   }[];
+  /** The level the last 7 days of logged activity suggest. Only a
+   * suggestion: the app offers it, the person decides. level is null when
+   * there's too little data (no sessions and under 4 days of steps). */
+  proposal: {
+    level: NutritionActivityLevel | null;
+    label: string | null;
+    levelFromSessions: NutritionActivityLevel;
+    metHours: number;
+    avgSteps: number | null;
+    stepDays: number;
+    raisedBySteps: boolean;
+    groups: { group: string; sessions: number; minutes: number; metHours: number }[];
+    assumedMinutes: number;
+    from: string;
+    to: string;
+  };
 }
 
 export interface MuscleRecovery {
