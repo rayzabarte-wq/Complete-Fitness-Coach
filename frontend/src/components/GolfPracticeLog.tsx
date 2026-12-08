@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, GolfBagOverview, GolfSessionType, PlannedDrill, PlannedSession } from "../lib/api.js";
+import GolfDocImport, { ImportDone } from "./GolfDocImport.js";
 import { ACTIVITY_COLORS, activityForSessionType } from "../lib/activity.js";
 import { fullLabelFor } from "../lib/sessionTypes.js";
 import { formatLocalDateKey } from "../lib/location.js";
@@ -9,6 +10,9 @@ import { formatLocalDateKey } from "../lib/location.js";
 // log. A header card, then one card per drill with a numbered row: a comment,
 // and the ✓ button to tick it off, plus a 1–10 "feel" row like RPE. Every
 // change is saved straight away; "Finish practice" marks the session done.
+// Drills come from the AI planner, from a practice document the person
+// imports (GolfDocImport: into the open session, or as a new session for
+// today when nothing is planned), or are typed in one by one.
 
 const PRACTICE_TYPES = ["GOLF_RANGE", "GOLF_SHORT_GAME", "GOLF_PUTTING", "GOLF_SIMULATOR"];
 const DAY_MS = 86400_000;
@@ -66,7 +70,7 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
     // An older text plan becomes a checklist the first time it is opened.
     if (active && fromText.length) api.updatePlannedSession(active.id, { drills: fromText }).then(load).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId]);
+  }, [activeId, !!active]); // !!active: a session just created by an import arrives with the next reload
 
   async function persist(next: PlannedDrill[]) {
     if (!active) return;
@@ -103,6 +107,24 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
     } finally {
       setBuilding(false);
     }
+  }
+
+  // After a document import: what was added, and anything the document had
+  // that didn't make it in, shown once.
+  const [importNotes, setImportNotes] = useState<string[]>([]);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
+
+  function imported(r: ImportDone) {
+    // With no golf session to open, the summary shows in the "nothing to log" card.
+    setNotice(r.golfSessionId ? null : r.summary);
+    setImportSummary(r.summary);
+    setImportNotes(r.notes);
+    if (r.golfSessionId) {
+      if (r.golfSessionId === activeId && r.golfDrills) setDrills(r.golfDrills);
+      else setActiveId(r.golfSessionId); // shown as soon as the reload brings it in
+    }
+    load();
+    onChanged?.();
   }
 
   function addDrill() {
@@ -144,6 +166,7 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
           <p className="text-dim" style={{ fontSize: 13, margin: "4px 0 0" }}>
             Nothing to log right now. Plan a week of practice from the <Link to="/">Calendar</Link> ("Plan it") and it will appear here to tick off.
           </p>
+          <GolfDocImport label="Import sessions from a Word document" onDone={imported} />
         </div>
       </>
     );
@@ -198,6 +221,24 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
             {building ? "Building drills…" : `Build ${fullLabelFor(active.type).toLowerCase()} session`}
           </button>
           {buildError && <p style={{ color: "var(--danger)", fontSize: 12, margin: "6px 0 0" }}>{buildError}</p>}
+          <GolfDocImport into={{ id: active.id, type: active.type as GolfSessionType, estimatedMinutes: active.estimatedMinutes ?? null, hasNotes: !!active.notes }} onDone={imported} />
+        </div>
+      )}
+
+      {(importSummary || importNotes.length > 0) && (
+        <div className="card" style={{ marginBottom: 12, borderLeft: "4px solid var(--sun, var(--accent))" }}>
+          <strong style={{ fontSize: 13 }}>From your document</strong>
+          {importSummary && <p style={{ fontSize: 12, margin: "4px 0 0" }}>✓ {importSummary}</p>}
+          {importNotes.length > 0 && (
+            <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 12 }}>
+              {importNotes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          <button className="button-quiet" onClick={() => { setImportNotes([]); setImportSummary(null); }} style={{ marginTop: 6, fontSize: 12 }}>
+            Got it
+          </button>
         </div>
       )}
 

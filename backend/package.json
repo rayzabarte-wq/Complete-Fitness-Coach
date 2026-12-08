@@ -10,7 +10,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "seed": "tsx prisma/seed.ts",
-    "test": "tsx --test src/services/*.test.ts"
+    "test": "tsx --test src/services/*.test.ts src/sport/services/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",

@@ -1258,6 +1258,79 @@ progress, focus), then a card per drill with a numbered row (comment, ✓ button
 and a 1–10 "Feel" row like RPE, then "Finish practice". The Calendar card keeps
 the simpler checklist. Feel scores go to the next suggestion along with ticks and comments.
 
+## Importing training plans from a Word document (Log → Golf)
+
+A training plan the person already has, such as a coach's plan or a drill
+sheet, becomes sessions in the app in one go. Plans often mix golf practice
+with home or gym workouts (for example a hip-movement plan with "Home Workout
+A", "Home Workout B" and a 60-minute range session), so one import handles
+both:
+
+- **Golf practice** (range, short game, putting, simulator) becomes a golf
+  session with the drills checklist, logged in Log → Golf like any other.
+- **Strength, mobility or conditioning workouts** are saved to the library of
+  the person's own sessions (`SavedSession`, routes/savedSessions.ts), to add
+  to any day. They're the same kind of session as typed-in physio rehab.
+- **A weekly schedule** in the document ("Monday: Workout A, Wednesday: range")
+  is offered: with the box ticked, each session also goes on the next of its
+  days. Golf goes on as a golf session and workouts as "your own" Strength
+  sessions with their exercises as the checklist.
+
+There are two ways in from Log → Golf. On a planned practice session with no
+drills yet, **Import from a Word document** puts the first golf session in the
+document into that session. With nothing planned, **Import sessions from a
+Word document** creates them. Either way, a **preview** lists every session
+found (type, drills or exercises, minutes, and where it will go), each with a
+tick box, plus the schedule option and the coaching points that will be kept.
+Nothing is saved until **Add N sessions**. If saving stops partway, what was
+saved is listed and unticked, so trying again doesn't add it twice.
+
+**How it works**
+
+1. The file is read on the device (`frontend/src/lib/docxText.ts`). A `.docx`
+   is a zip file, unzipped with the browser's `DecompressionStream`; no
+   library is used. Paragraphs, list items, tabs and table rows
+   (`cell | cell | cell`) are kept as text. `.txt` and `.md` files are read as
+   they are. Old `.doc` files and PDFs are refused with a hint to save as
+   `.docx`. Only the text (up to 60,000 characters) is sent; the file is never
+   uploaded.
+2. `POST /golf/import { text, fileName?, type?, estimatedMinutes? }`
+   (`backend/src/sport/services/golfImport.ts`) asks Claude to transcribe,
+   not coach. It returns `{ sessions, guidance, notes }`, where each session is
+   `GOLF` (`sessionType`, `drills` with minutes and club) or `STRENGTH`
+   (`exercises` as `{ name, detail }`, the detail starting with the sets × reps
+   as written), each with the weekdays the schedule gives it. Timed blocks
+   ("B. Downswing sequencing | 20 min | Pump drill 3 × 5 balls; …") become one
+   drill per block, so the document's timings survive. A club named for the
+   whole session ("Suggested starting club: 7-iron") goes on every drill that
+   names none. `guidance` keeps up to 6 coaching points (swing priorities,
+   safety notes), which are written into each session's notes. The document
+   text is wrapped in `<document>` tags and treated as content, never
+   instructions. A document that isn't a training plan gets a 422 with a plain
+   message.
+3. `cleanImport()` makes the answer fit where it's saved: at most 6 sessions;
+   golf drills at most 10, names 80 characters, details 400, minutes 0–240;
+   workout exercises at most 20 (the library's limit). Missing golf times are
+   shared out from the session length (or 45 minutes). Clubs are matched to
+   the bag loosely ("7 iron" → "7-iron"), and a club that isn't in the bag is
+   kept as written. Imported golf drills are **not** dropped for breaking the
+   bag or shot-shaping rules, as they're the person's or their coach's choice.
+4. The app saves what's ticked: golf through `/calendar`, workouts through
+   `/saved-sessions` (a name already in the library gets " (2)" and so on),
+   plus calendar entries when the schedule is used.
+
+Imported workouts are the person's own sessions: they're ticked off as a
+checklist, and don't feed the strength planner's muscle-load or recovery
+tracking. Matching exercises to the catalogue, so sets, reps and weights are
+logged against it, would be the next step.
+
+**Tests:** `golfImport.test.ts` uses the shape of a real plan (two home
+workouts, a range session in five timed blocks, a weekly schedule, swing
+priorities). It checks the block timings 10/20/15/10/5, the session-wide
+7-iron landing on every drill, the days, guidance, limits and refusals. The
+`.docx` reader was run on that document, which reads cleanly (about 5,700
+characters, tables kept as rows).
+
 ## Golf level, shot shaping and the bag (Settings → Golf)
 
 - **Handicap** (`GolfProfile.handicap`, with a history in `GolfHandicapEntry`

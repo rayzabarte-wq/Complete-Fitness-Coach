@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { generateGolfSessionPlan, GolfSessionType } from "../services/golfPlanner.js";
 import { proposeGolfWeek } from "../services/golfWeek.js";
+import { GolfImportError, importTrainingDocument } from "../services/golfImport.js";
 import { isDayKey } from "../../lib/dates.js";
 import { AuthedRequest } from "../../lib/requireAuth.js";
 
@@ -39,6 +40,40 @@ golfRouter.post("/plan/:type", async (req: AuthedRequest, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err instanceof Error ? err.message : "Failed to generate golf session" });
+  }
+});
+
+const importSchema = z.object({
+  // Plain text the app pulled out of the person's Word document on their
+  // device (frontend/src/lib/docxText.ts); the file itself never reaches us.
+  text: z.string().min(1).max(200_000),
+  fileName: z.string().max(200).optional(),
+  // Set when importing into a golf session already on the calendar, so the
+  // first golf session fits that session's type.
+  type: golfTypeSchema.optional(),
+  estimatedMinutes: z.number().int().positive().max(600).optional(),
+});
+
+// POST /golf/import { text, fileName?, type?, estimatedMinutes? } - read a
+// training document into sessions (services/golfImport.ts): golf practice
+// with drills, and strength/mobility workouts with exercises, plus the days a
+// weekly schedule gives them. Nothing is saved here. The app shows a preview,
+// then saves what the person ticks: golf through /calendar, workouts to the
+// library (/saved-sessions) and, if chosen, the calendar as their own sessions.
+golfRouter.post("/import", async (req: AuthedRequest, res) => {
+  const parsed = importSchema.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  try {
+    const doc = await importTrainingDocument(req.userId!, parsed.data.text, {
+      type: parsed.data.type as GolfSessionType | undefined,
+      targetMinutes: parsed.data.estimatedMinutes,
+      fileName: parsed.data.fileName,
+    });
+    res.json(doc);
+  } catch (err) {
+    if (err instanceof GolfImportError) return res.status(422).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: err instanceof Error ? err.message : "Failed to import the document" });
   }
 });
 

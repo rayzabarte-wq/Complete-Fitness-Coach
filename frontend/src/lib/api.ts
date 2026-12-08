@@ -333,6 +333,37 @@ export interface GolfSessionPlan {
   reasoning: string;
 }
 
+export type Weekday = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+
+/** POST /golf/import - a training document read into sessions
+ * (backend/src/sport/services/golfImport.ts). Nothing is saved by the call. */
+export interface ImportedGolfSession {
+  kind: "GOLF";
+  sessionType: GolfSessionType;
+  title: string;
+  focusSummary: string;
+  drills: GolfDrill[];
+  totalMinutes: number;
+  /** Days the document's weekly schedule gives it. */
+  days: Weekday[];
+}
+export interface ImportedStrengthSession {
+  kind: "STRENGTH";
+  title: string;
+  focusSummary: string;
+  exercises: SavedSessionExercise[];
+  estimatedMinutes: number | null;
+  days: Weekday[];
+}
+export type ImportedSession = ImportedGolfSession | ImportedStrengthSession;
+export interface ImportedDocument {
+  sessions: ImportedSession[];
+  /** Coaching points to keep with every session. */
+  guidance: string[];
+  /** What didn't become part of a session, or was guessed. */
+  notes: string[];
+}
+
 export type Sport = "STRENGTH" | "GOLF" | "RUN" | "WALK" | "CYCLING" | "CYCLING_TURBO" | "SWIM";
 export type PriorityLevel = "LOW" | "MEDIUM" | "HIGH";
 export type TimeOfDay = "MORNING" | "AFTERNOON" | "EVENING";
@@ -913,7 +944,7 @@ export type UsageEventName =
   | "log_steps_tab" | "log_nutrition_tab" | "log_other_sport_tab"
   | "workout_generated" | "workout_saved" | "gym_switched" | "gym_preset_applied"
   | "custom_equipment_added" | "custom_exercise_created" | "steps_saved" | "nutrition_saved" | "nutrition_targets_saved"
-  | "body_scan_added" | "goal_created" | "message_dismissed" | "golf_round_logged" | "golf_goal_set" | "ambitions_saved" | "sport_goal_saved" | "availability_saved" | "golf_week_proposed" | "golf_week_added" | "golf_profile_saved" | "golf_clubs_edited" | "app_install_clicked" | "run_week_planned" | "run_days_saved" | "onboarding_completed" | "onboarding_skipped" | "week_planned_from_plan" | "plan_assessed";
+  | "body_scan_added" | "goal_created" | "message_dismissed" | "golf_round_logged" | "golf_goal_set" | "ambitions_saved" | "sport_goal_saved" | "availability_saved" | "golf_week_proposed" | "golf_doc_imported" | "golf_week_added" | "golf_profile_saved" | "golf_clubs_edited" | "app_install_clicked" | "run_week_planned" | "run_days_saved" | "onboarding_completed" | "onboarding_skipped" | "week_planned_from_plan" | "plan_assessed";
 
 let trackingPausedUntil = 0;
 const lastSent = new Map<string, number>();
@@ -1229,6 +1260,9 @@ export const api = {
 
   proposeGolfWeek: (from: string) =>
     tracked("golf_week_proposed", request<GolfWeekProposal>("/golf/week", { method: "POST", body: JSON.stringify({ from }) })),
+
+  importGolfDoc: (data: { text: string; fileName?: string; type?: GolfSessionType; estimatedMinutes?: number }) =>
+    tracked("golf_doc_imported", request<ImportedDocument>("/golf/import", { method: "POST", body: JSON.stringify(data) })),
 
   generateGolfPlan: (type: GolfSessionType, estimatedMinutes?: number) =>
     request<GolfSessionPlan>(`/golf/plan/${type}`, {
