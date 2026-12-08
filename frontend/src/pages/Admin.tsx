@@ -374,6 +374,7 @@ const FEATURE_LABELS: Record<string, string> = {
   sport_goal_saved: "Sport goal written",
   availability_saved: "Weekly time saved",
   golf_week_proposed: "Golf week proposed",
+  golf_doc_imported: "Golf practice imported from a document",
   golf_week_added: "Golf week added to calendar",
   run_week_planned: "Running week planned",
   run_days_saved: "Runs per week saved",

@@ -1258,6 +1258,57 @@ progress, focus), then a card per drill with a numbered row (comment, ✓ button
 and a 1–10 "Feel" row like RPE, then "Finish practice". The Calendar card keeps
 the simpler checklist. Feel scores go to the next suggestion along with ticks and comments.
 
+## Importing a golf practice session from a Word document (Log → Golf)
+
+A practice plan the person already has, such as a coach's notes or a drill
+sheet, can become a session in the app. There are two ways in from Log → Golf:
+
+- **Into a planned session:** a session with no drills yet shows **Import from
+  a Word document** next to "Build … session". The drills fill that session,
+  and the session keeps its type.
+- **As a new session:** with nothing planned, **Import a practice session from
+  a Word document** creates a session for today. Its type (Range, Short Game,
+  Putting or Simulator) is read from the document, with Range when it's
+  unclear.
+
+**How it works**
+
+1. The file is read on the device (`frontend/src/lib/docxText.ts`). A `.docx`
+   is a zip file, unzipped with the browser's `DecompressionStream`; no
+   library is used. Paragraphs, list items, tabs and table rows
+   (`cell | cell | cell`) are kept as text. `.txt` and `.md` files are read as
+   they are. Old `.doc` files and PDFs are refused with a hint to save as
+   `.docx`. Only the text (up to 60,000 characters) is sent; the file is never
+   uploaded.
+2. `POST /golf/import { text, fileName?, type?, estimatedMinutes? }`
+   (`backend/src/sport/services/golfImport.ts`) asks Claude to transcribe,
+   not coach. It keeps the document's drills, order, reps, targets and
+   times, and only fills gaps (a missing time or club). The document text is
+   wrapped in `<document>` tags and treated as content, never instructions.
+   Anything that didn't become a drill (swing thoughts, general advice), or
+   was guessed, comes back in `notes`. A document that isn't golf practice is
+   refused with a 422 and a plain message.
+3. `cleanImport()` makes the answer fit the calendar's drill rules: at most 10
+   drills (the rest are listed in `notes`), names 80 characters, details 400,
+   minutes 0–240. If the document gave no times, the session length (or 45
+   minutes) is shared evenly. Clubs are matched to the bag loosely ("7 iron" →
+   "7-iron"), and a club that isn't in the bag is kept as written.
+4. The app saves the drills to the session through `/calendar`, as it does for
+   AI plans. The session notes record the file name, title and focus. Notes
+   from the import show once in a "From your document" card.
+
+Unlike AI plans, imported drills are **not** dropped for breaking the bag or
+shot-shaping rules. They are the person's or their coach's choice.
+
+Only golf practice can be imported for now. The drill checklist is golf's
+format; other sports would need their own target format (for example, strength
+sets and reps mapped to the exercise catalogue).
+
+**Tests:** `golfImport.test.ts` covers club matching, type choice, sharing out
+missing times, the drill limits and refusing non-golf documents. The `.docx`
+reader was checked against a document made with python-docx (headings, lists,
+a line break, a tab and a table).
+
 ## Golf level, shot shaping and the bag (Settings → Golf)
 
 - **Handicap** (`GolfProfile.handicap`, with a history in `GolfHandicapEntry`

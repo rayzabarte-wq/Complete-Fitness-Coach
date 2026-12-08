@@ -37,6 +37,7 @@ export const USAGE_EVENTS = [
   "sport_goal_saved",
   "availability_saved",
   "golf_week_proposed",
+  "golf_doc_imported",
   "golf_week_added",
   "golf_profile_saved",
   "golf_clubs_edited",
