@@ -333,15 +333,34 @@ export interface GolfSessionPlan {
   reasoning: string;
 }
 
-/** POST /golf/import - a practice document turned into a session's drills
+export type Weekday = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+
+/** POST /golf/import - a training document read into sessions
  * (backend/src/sport/services/golfImport.ts). Nothing is saved by the call. */
 export interface ImportedGolfSession {
+  kind: "GOLF";
   sessionType: GolfSessionType;
   title: string;
   focusSummary: string;
   drills: GolfDrill[];
   totalMinutes: number;
-  /** What the document had that didn't become drills, or was guessed. */
+  /** Days the document's weekly schedule gives it. */
+  days: Weekday[];
+}
+export interface ImportedStrengthSession {
+  kind: "STRENGTH";
+  title: string;
+  focusSummary: string;
+  exercises: SavedSessionExercise[];
+  estimatedMinutes: number | null;
+  days: Weekday[];
+}
+export type ImportedSession = ImportedGolfSession | ImportedStrengthSession;
+export interface ImportedDocument {
+  sessions: ImportedSession[];
+  /** Coaching points to keep with every session. */
+  guidance: string[];
+  /** What didn't become part of a session, or was guessed. */
   notes: string[];
 }
 
@@ -1243,7 +1262,7 @@ export const api = {
     tracked("golf_week_proposed", request<GolfWeekProposal>("/golf/week", { method: "POST", body: JSON.stringify({ from }) })),
 
   importGolfDoc: (data: { text: string; fileName?: string; type?: GolfSessionType; estimatedMinutes?: number }) =>
-    tracked("golf_doc_imported", request<ImportedGolfSession>("/golf/import", { method: "POST", body: JSON.stringify(data) })),
+    tracked("golf_doc_imported", request<ImportedDocument>("/golf/import", { method: "POST", body: JSON.stringify(data) })),
 
   generateGolfPlan: (type: GolfSessionType, estimatedMinutes?: number) =>
     request<GolfSessionPlan>(`/golf/plan/${type}`, {

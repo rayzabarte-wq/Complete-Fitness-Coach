@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, GolfBagOverview, GolfSessionType, ImportedGolfSession, PlannedDrill, PlannedSession } from "../lib/api.js";
-import GolfDocImport from "./GolfDocImport.js";
+import { api, GolfBagOverview, GolfSessionType, PlannedDrill, PlannedSession } from "../lib/api.js";
+import GolfDocImport, { ImportDone } from "./GolfDocImport.js";
 import { ACTIVITY_COLORS, activityForSessionType } from "../lib/activity.js";
 import { fullLabelFor } from "../lib/sessionTypes.js";
 import { formatLocalDateKey } from "../lib/location.js";
@@ -70,7 +70,7 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
     // An older text plan becomes a checklist the first time it is opened.
     if (active && fromText.length) api.updatePlannedSession(active.id, { drills: fromText }).then(load).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId]);
+  }, [activeId, !!active]); // !!active: a session just created by an import arrives with the next reload
 
   async function persist(next: PlannedDrill[]) {
     if (!active) return;
@@ -109,39 +109,22 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
     }
   }
 
-  // What an imported document had that didn't become drills, shown once.
+  // After a document import: what was added, and anything the document had
+  // that didn't make it in, shown once.
   const [importNotes, setImportNotes] = useState<string[]>([]);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
 
-  const toDrills = (doc: ImportedGolfSession): PlannedDrill[] =>
-    doc.drills.map((d) => ({ name: d.name, club: d.club ?? null, detail: d.detail, minutes: d.minutes, done: false, comment: "" }));
-  const importNotesText = (doc: ImportedGolfSession, fileName: string) =>
-    [`From ${fileName}: ${doc.title}`, doc.focusSummary ? `Focus: ${doc.focusSummary}` : "", ...doc.notes.map((n) => `Note: ${n}`)].filter(Boolean).join("\n");
-
-  // Into the session that's open (keeps its type).
-  async function importIntoActive(doc: ImportedGolfSession, fileName: string) {
-    if (!active) return;
-    const built = toDrills(doc);
-    await api.updatePlannedSession(active.id, { drills: built, ...(active.notes ? {} : { notes: importNotesText(doc, fileName) }) });
-    setDrills(built);
-    setImportNotes(doc.notes);
+  function imported(r: ImportDone) {
+    // With no golf session to open, the summary shows in the "nothing to log" card.
+    setNotice(r.golfSessionId ? null : r.summary);
+    setImportSummary(r.summary);
+    setImportNotes(r.notes);
+    if (r.golfSessionId) {
+      if (r.golfSessionId === activeId && r.golfDrills) setDrills(r.golfDrills);
+      else setActiveId(r.golfSessionId); // shown as soon as the reload brings it in
+    }
     load();
-  }
-
-  // Nothing planned: the document becomes a new session for today.
-  async function importAsNew(doc: ImportedGolfSession, fileName: string) {
-    const created = await api.createPlannedSession({
-      date: new Date(formatLocalDateKey(new Date())).toISOString(),
-      type: doc.sessionType,
-      estimatedMinutes: doc.totalMinutes || undefined,
-      drills: toDrills(doc),
-      notes: importNotesText(doc, fileName),
-    });
-    setNotice(null);
-    setImportNotes(doc.notes);
-    // Add it to the list before selecting it, so its drills show straight away.
-    setSessions((cur) => [...(cur ?? []), created]);
-    setActiveId(created.id);
-    load();
+    onChanged?.();
   }
 
   function addDrill() {
@@ -183,7 +166,7 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
           <p className="text-dim" style={{ fontSize: 13, margin: "4px 0 0" }}>
             Nothing to log right now. Plan a week of practice from the <Link to="/">Calendar</Link> ("Plan it") and it will appear here to tick off.
           </p>
-          <GolfDocImport label="Import a practice session from a Word document" onImported={importAsNew} />
+          <GolfDocImport label="Import sessions from a Word document" onDone={imported} />
         </div>
       </>
     );
@@ -238,19 +221,22 @@ export default function GolfPracticeLog({ onChanged }: { onChanged?: () => void 
             {building ? "Building drills…" : `Build ${fullLabelFor(active.type).toLowerCase()} session`}
           </button>
           {buildError && <p style={{ color: "var(--danger)", fontSize: 12, margin: "6px 0 0" }}>{buildError}</p>}
-          <GolfDocImport type={active.type as GolfSessionType} estimatedMinutes={active.estimatedMinutes ?? undefined} onImported={importIntoActive} />
+          <GolfDocImport into={{ id: active.id, type: active.type as GolfSessionType, estimatedMinutes: active.estimatedMinutes ?? null, hasNotes: !!active.notes }} onDone={imported} />
         </div>
       )}
 
-      {importNotes.length > 0 && (
+      {(importSummary || importNotes.length > 0) && (
         <div className="card" style={{ marginBottom: 12, borderLeft: "4px solid var(--sun, var(--accent))" }}>
           <strong style={{ fontSize: 13 }}>From your document</strong>
-          <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 12 }}>
-            {importNotes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-          <button className="button-quiet" onClick={() => setImportNotes([])} style={{ marginTop: 6, fontSize: 12 }}>
+          {importSummary && <p style={{ fontSize: 12, margin: "4px 0 0" }}>✓ {importSummary}</p>}
+          {importNotes.length > 0 && (
+            <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 12 }}>
+              {importNotes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          <button className="button-quiet" onClick={() => { setImportNotes([]); setImportSummary(null); }} style={{ marginTop: 6, fontSize: 12 }}>
             Got it
           </button>
         </div>
