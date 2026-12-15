@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swing Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Swing Lab</h1>
+    <p class="tagline">Measure one golf swing from your own video. Everything stays on this device. Clips and body data are never uploaded.</p>
+  </header>
+
+  <main>
+    <section class="card" id="film">
+      <details open>
+        <summary><h2>1. Film one full swing</h2></summary>
+        <ol class="howto">
+          <li><strong>Fixed camera</strong> on a tripod or something solid. Don't hold it, pan or zoom.</li>
+          <li><strong>Hand height</strong> and level.</li>
+          <li><strong>Good light</strong>, with the sun behind the camera, not behind you.</li>
+          <li><strong>Normal speed</strong>: a constant frame rate, no slow-motion export, no edits or speed ramps.</li>
+          <li><strong>Whole body in frame</strong>, with head, hands and feet visible the whole time. Only you in the shot.</li>
+          <li>Keep it short: start just before address and stop after the finish (under 15 s).</li>
+        </ol>
+        <div class="views">
+          <div>
+            <h3>Down the line (start here)</h3>
+            <p>Stand the camera behind you and look along the target line, parallel to it, through your hands. Putting it on the ball line or your toe line distorts the picture.</p>
+          </div>
+          <div>
+            <h3>Face-on (separate clip)</h3>
+            <p>Put the camera opposite your chest, square to the target line, roughly in line with the middle of your stance. Make sure your feet are clearly apart in the picture.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card" id="load">
+      <h2>2. Open your clip</h2>
+      <fieldset class="row">
+        <legend>Camera view</legend>
+        <label><input type="radio" name="view" value="down-the-line" checked> Down the line</label>
+        <label><input type="radio" name="view" value="face-on"> Face-on</label>
+      </fieldset>
+      <label class="file">
+        <span>Choose a short MP4 or WebM</span>
+        <input type="file" id="file" accept="video/mp4,video/webm,.mp4,.webm,.m4v">
+      </label>
+      <p id="model-status" class="status" role="status">Loading pose model…</p>
+      <div id="errors" class="errors" role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" id="player-card" hidden>
+      <h2>3. Mark three moments</h2>
+      <div class="player-wrap">
+        <video id="player" playsinline muted preload="auto"></video>
+      </div>
+      <div class="timeline-wrap">
+        <input type="range" id="timeline" min="0" max="0" step="0.001" value="0" aria-label="Timeline">
+        <div id="markers" class="markers" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <label>Speed
+          <select id="speed"><option value="1">1×</option><option value="0.25">¼×</option></select>
+        </label>
+        <button type="button" data-step="-10">−10 frames</button>
+        <button type="button" data-step="-1">−1 frame</button>
+        <button type="button" data-step="1">+1 frame</button>
+        <button type="button" data-step="10">+10 frames</button>
+        <output id="time" class="time">0.000 s</output>
+      </div>
+      <p class="hint">Use ←/→ to step one frame and space to play or pause. Frame step: <span id="frame-step">1/30 s (assumed)</span>. <span id="timing-note"></span></p>
+
+      <div class="mark-buttons">
+        <button type="button" class="mark" data-mark="takeaway">Set takeaway<small>last still frame before the club moves</small></button>
+        <button type="button" class="mark" data-mark="top">Set top<small>where the club changes direction</small></button>
+        <button type="button" class="mark" data-mark="impact">Set impact<small>closest visible frame to impact</small></button>
+      </div>
+      <table class="marks">
+        <thead><tr><th>Moment</th><th>Video time</th><th>Source</th><th></th></tr></thead>
+        <tbody id="marks-body"></tbody>
+      </table>
+      <p id="mark-errors" class="warn"></p>
+      <div class="estimate">
+        <button type="button" id="estimate" class="secondary">Suggest marks (AI estimate)</button>
+        <span id="estimate-status" class="status"></span>
+        <button type="button" id="use-estimate" class="secondary" hidden>Copy estimates into marks</button>
+      </div>
+
+      <fieldset class="confirm">
+        <legend>Confirm before measuring</legend>
+        <label><input type="checkbox" id="confirm-steady"> The camera stayed fixed for the whole clip</label>
+        <label><input type="checkbox" id="confirm-speed"> The clip plays at constant, normal speed (not slow motion or edited)</label>
+      </fieldset>
+      <button type="button" id="analyse" class="primary" disabled>Measure this swing</button>
+      <span id="analyse-status" class="status" role="status"></span>
+    </section>
+
+    <section class="card" id="results" hidden>
+      <h2>4. What was measured</h2>
+      <div id="quality" class="quality"></div>
+      <h3>Three frames (your marks, with detected joints)</h3>
+      <p class="hint">Solid green points: visibility ≥ 0.60. Hollow orange: below. Check the points sit on your body. If they don't, re-mark or refilm.</p>
+      <div id="frames" class="frames"></div>
+
+      <h3>Tempo (video time)</h3>
+      <div id="tempo" class="math"></div>
+      <div class="reference">
+        <button type="button" id="save-ref" class="secondary">Save this tempo as my well-struck reference</button>
+        <button type="button" id="clear-ref" class="secondary">Clear reference</button>
+        <span id="ref-status" class="status"></span>
+      </div>
+
+      <div id="view-metric-wrap">
+        <h3 id="view-metric-title"></h3>
+        <fieldset class="row" id="target-side" hidden>
+          <legend>Which way is the target in this video?</legend>
+          <label><input type="radio" name="target" value="left"> Left of the screen</label>
+          <label><input type="radio" name="target" value="right"> Right of the screen</label>
+        </fieldset>
+        <div id="view-metric" class="math"></div>
+      </div>
+    </section>
+
+    <section class="card" id="feedback" hidden>
+      <h2>5. One thing to try</h2>
+      <div id="feedback-body"></div>
+    </section>
+
+    <section class="card" id="about">
+      <details>
+        <summary><h2>Sources, method and limits</h2></summary>
+        <h3>Measured facts versus coaching ideas</h3>
+        <p><strong>Measured:</strong> video timestamps of your three marks, and 2D joint positions from Google's MediaPipe Pose Landmarker (Lite) on those exact frames. Tempo, torso tilt and hip shift are arithmetic on those numbers.</p>
+        <p><strong>Coaching ideas:</strong> the interpretation and the practice cue. These come from the sources below and are suggestions, not diagnoses.</p>
+        <p><strong>Not measured:</strong> clubface, club path, ball flight, speed, 3D rotation, force, foot pressure or injury risk. One 2D camera can't show these.</p>
+        <ul id="source-list" class="sources"></ul>
+      </details>
+    </section>
+  </main>
+
+  <div class="offscreen" aria-hidden="true">
+    <video id="decoder" muted playsinline preload="auto"></video>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
